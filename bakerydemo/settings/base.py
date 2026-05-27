@@ -37,6 +37,7 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    "wagtail_ai",
     "bakerydemo.base",
     "bakerydemo.blog",
     "bakerydemo.breads",

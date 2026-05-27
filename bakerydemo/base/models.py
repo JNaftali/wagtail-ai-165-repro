@@ -13,6 +13,7 @@ from wagtail.admin.panels import (
     PublishingPanel,
 )
 from wagtail.api import APIField
+from wagtail.blocks import RichTextBlock
 from wagtail.contrib.forms.models import AbstractEmailForm, AbstractFormField
 from wagtail.contrib.forms.panels import FormSubmissionsPanel
 from wagtail.contrib.settings.models import (
@@ -640,3 +641,21 @@ class UserApprovalTask(Task):
     @classmethod
     def get_description(cls):
         return _("Only a specific user can approve this task")
+
+
+# Reproduction for https://github.com/wagtail/wagtail-ai/issues/165
+# A page with a plain RichTextField (no "ai" feature) alongside a StreamField
+# that contains a RichTextBlock with features=["ai"]. Adding a block to the
+# StreamField causes a React InvariantError in Draftail.
+class AIReproPage(Page):
+    plain_rich_text = RichTextField(features=[])
+    body = StreamField(
+        [("rich_text", RichTextBlock(features=["ai"]))],
+        blank=True,
+        use_json_field=True,
+    )
+
+    content_panels = Page.content_panels + [
+        FieldPanel("plain_rich_text"),
+        FieldPanel("body"),
+    ]
